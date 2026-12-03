@@ -9,7 +9,7 @@ set(CMAKE_CXX_STANDARD 17)
 
 # init VCPKG [before call to project()]
 set(VCPKG_VERSION edge)
-include(../../vcpkg.cmake)
+include(./../../vcpkg.cmake)
 
 project(vcpkg-cmake-test-manifest-autogen VERSION 0.1.0)
 
@@ -23,4 +23,4 @@ endif()
 
 # configure build and tests
 enable_testing()
-add_subdirectory("../" "${CMAKE_CURRENT_BINARY_DIR}/test")
+add_subdirectory("./../" "${CMAKE_CURRENT_BINARY_DIR}/test")

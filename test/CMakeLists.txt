@@ -12,7 +12,6 @@ add_executable(fmt_test test-fmt.cpp)
 target_link_libraries(fmt_test fmt::fmt)
 
 add_executable(spdlog_test test-spdlog.cpp)
-target_include_directories(spdlog_test PRIVATE ${spdlog_INCLUDE_DIRS})
 target_link_libraries(spdlog_test spdlog::spdlog)
 
 

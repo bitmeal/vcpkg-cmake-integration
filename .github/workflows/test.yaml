@@ -157,7 +157,7 @@ jobs:
         manifest: [manifest, manifest_default_registry, manifest_configuration_default_registry]
     defaults:
       run:
-        working-directory: ./test/__test__/${{ matrix.manifest }}/
+        working-directory: ./test/__test__${{ matrix.manifest }}/
     steps:
       - name: Checkout
         uses: actions/checkout@v2
@@ -165,9 +165,8 @@ jobs:
         shell: bash
         working-directory: ./
         run: |
-          mkdir -p ./test/__test__/
-          cp -r ./test/${{ matrix.manifest }}/ ./test/__test__/${{ matrix.manifest }}
-          rm ./test/__test__/${{ matrix.manifest }}/CMakeLists.txt
+          cp -r ./test/${{ matrix.manifest }}/ ./test/__test__${{ matrix.manifest }}
+          rm ./test/__test__${{ matrix.manifest }}/CMakeLists.txt
       ###############################################
       # toolchain setup
       - name: Setup Toolchain Windows
@@ -192,12 +191,12 @@ jobs:
       # build and run tests
       - name: Setup vcpkg and install from manifest
         run: |
-          cmake -DVCPKG_PARENT_DIR=build -P ./../../../vcpkg.cmake
+          cmake -DVCPKG_PARENT_DIR=build -P ./../../vcpkg.cmake
       - name: Add CMakeLists.txt
         shell: bash
         working-directory: ./
         run: |
-          cp ./test/${{ matrix.manifest }}/CMakeLists.txt ./test/__test__/${{ matrix.manifest }}/
+          cp ./test/${{ matrix.manifest }}/CMakeLists.txt ./test/__test__${{ matrix.manifest }}/
       - name: Configure
         timeout-minutes: 1
         run: |
@@ -225,5 +224,5 @@ jobs:
           name: "script-mode-${{ matrix.manifest }}@${{ matrix.os }}-[${{ matrix.build_type }}]"
           path: |
             ./vcpkg*.json
-            ./test/__test__/${{ matrix.manifest }}/build_evidence/
+            ./test/__test__${{ matrix.manifest }}/build_evidence/
           include-hidden-files: true
