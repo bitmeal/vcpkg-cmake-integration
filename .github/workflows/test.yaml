@@ -7,35 +7,35 @@ on:
 
 jobs:
   basic_test:
-    name: "basic test: ${{ matrix.mode }}@${{ matrix.os }}-[${{ matrix.build_type }}]"
+    name: "basic-${{ matrix.mode }}@${{ matrix.os }}-[${{ matrix.build_type }}]"
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
       matrix:
         os: [windows-latest, ubuntu-latest]
         build_type: [Release, Debug]
-        mode: [manifest, manifest_default_registry, packages]
+        mode: [manifest, manifest_default_registry, manifest_configuration_default_registry, packages]
+    defaults:
+      run:
+        working-directory: ./test/${{ matrix.mode }}
     steps:
       - 
         name: Checkout
         uses: actions/checkout@v2
       ###############################################
       # toolchain setup
-      - 
-        name: Setup Toolchain Windows
+      - name: Setup Toolchain Windows
         if: startsWith(matrix.os, 'windows')
         run: |
           choco install -y ninja
           ninja --version
           cmake --version
-      - 
-        name: Setup MSVC
+      - name: Setup MSVC
         uses: TheMrMilchmann/setup-msvc-dev@v4
         if: startsWith(matrix.os, 'windows')
         with:
           arch: x64
-      - 
-        name: Setup Toolchain Ubuntu
+      - name: Setup Toolchain Ubuntu
         if: startsWith(matrix.os, 'ubuntu')
         run: |
           sudo apt-get update
@@ -44,52 +44,61 @@ jobs:
           cmake --version
       ###############################################
       # build and run tests
-      -
-        name: Configure
-        working-directory: test/${{ matrix.mode }}
+      - name: Configure
         run: |
           cmake -B build -DCMAKE_BUILD_TYPE=${{ matrix.build_type }} -G Ninja .
-      -
-        name: Build
-        working-directory: test/${{ matrix.mode }}
+      - name: Build
         run: |
           cmake --build build
-      -
-        name: Test
-        working-directory: test/${{ matrix.mode }}
+      - name: Test
         run: |
           cmake --build build --target test
-  
+      ###############################################
+      # gather and upload artifacts
+      - name: Gather Evidence
+        if: always()
+        shell: bash
+        run: |
+          cp -r ./build/ ./build_evidence
+          rm -rf ./build_evidence/vcpkg/
+          mkdir -p ./build_evidence/vcpkg/
+          cp -r ./build/vcpkg/buildtrees/ ./build_evidence/vcpkg/buildtrees
+      - name: Upload Artifacts
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: "basic-${{ matrix.mode }}@${{ matrix.os }}-[${{ matrix.build_type }}]"
+          path: ./build_evidence/
+          include-hidden-files: true
 
   auto_gen_manifest_test:
-    name: "auto generated manifest test @${{ matrix.os }}-[${{ matrix.build_type }}]"
+    name: "auto-generated-manifest@${{ matrix.os }}-[${{ matrix.build_type }}]"
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
       matrix:
         os: [windows-latest, ubuntu-latest]
         build_type: [Release, Debug]
+    defaults:
+      run:
+        working-directory: ./test/manifest_packages_autogen
     steps:
-      - 
-        name: Checkout
+      - name: Checkout
         uses: actions/checkout@v2
       ###############################################
       # toolchain setup
-      - 
-        name: Setup Toolchain Windows
+      - name: Setup Toolchain Windows
         if: startsWith(matrix.os, 'windows')
         run: |
           choco install -y ninja
           ninja --version
           cmake --version
-      - 
-        name: Setup MSVC
+      - name: Setup MSVC
         uses: TheMrMilchmann/setup-msvc-dev@v4
         if: startsWith(matrix.os, 'windows')
         with:
           arch: x64
-      - 
-        name: Setup Toolchain Ubuntu
+      - name: Setup Toolchain Ubuntu
         if: startsWith(matrix.os, 'ubuntu')
         run: |
           sudo apt-get update
@@ -98,64 +107,76 @@ jobs:
           cmake --version
       ###############################################
       # build and run tests
-      -
-        name: "Configure: build manifest"
-        working-directory: test/manifest_packages_autogen
+      - name: "Configure: build manifest"
         run: |
           cmake -B build -DVCPKG_ADD_PACKAGES=true -DCMAKE_BUILD_TYPE=${{ matrix.build_type }} -G Ninja .
-      -
-        name: "Setup Manifest Stage 2: manifest build"
-        working-directory: test/manifest_packages_autogen
+      - name: "Setup Manifest Stage 2: manifest build"
         shell: bash
         run: |
           cp build/vcpkg*.json .
           rm -rf build
-      -
-        name: "Configure: from manifest"
-        working-directory: test/manifest_packages_autogen
+      - name: "Configure: from manifest"
         run: |
           cmake -B build -DVCPKG_ADD_PACKAGES=false -DCMAKE_BUILD_TYPE=${{ matrix.build_type }} -G Ninja .
-      -
-        name: Build
-        working-directory: test/manifest_packages_autogen
+      - name: Build
         run: |
           cmake --build build
-      -
-        name: Test
-        working-directory: test/manifest_packages_autogen
+      - name: Test
         run: |
           cmake --build build --target test
+      ###############################################
+      # gather and upload artifacts
+      - name: Gather Evidence
+        if: always()
+        shell: bash
+        run: |
+          cp -r ./build/ ./build_evidence
+          rm -rf ./build_evidence/vcpkg/
+          mkdir -p ./build_evidence/vcpkg/
+          cp -r ./build/vcpkg/buildtrees/ ./build_evidence/vcpkg/buildtrees
+      - name: Upload Artifacts
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: "auto-generated-manifest@${{ matrix.os }}-[${{ matrix.build_type }}]"
+          path: ./build_evidence/
+          include-hidden-files: true
 
   script_mode_install_manifest_test:
-    name: "script mode install from manifest test: ${{ matrix.manifest }}@${{ matrix.os }}-[${{ matrix.build_type }}]"
+    name: "script-mode-${{ matrix.manifest }}@${{ matrix.os }}-[${{ matrix.build_type }}]"
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
       matrix:
         os: [windows-latest, ubuntu-latest]
         build_type: [Release, Debug]
-        manifest: [manifest, manifest_default_registry]
+        manifest: [manifest, manifest_default_registry, manifest_configuration_default_registry]
+    defaults:
+      run:
+        working-directory: ./test/__test__/${{ matrix.manifest }}/
     steps:
-      - 
-        name: Checkout
+      - name: Checkout
         uses: actions/checkout@v2
+      - name: Setup Testbed
+        shell: bash
+        working-directory: ./
+        run: |
+          cp -r ./test/${{ matrix.manifest }}/ ./test/__test__/${{ matrix.manifest }}
+          rm ./test/__test__/${{ matrix.manifest }}/CMakeLists.txt
       ###############################################
       # toolchain setup
-      - 
-        name: Setup Toolchain Windows
+      - name: Setup Toolchain Windows
         if: startsWith(matrix.os, 'windows')
         run: |
           choco install -y ninja
           ninja --version
           cmake --version
-      - 
-        name: Setup MSVC
+      - name: Setup MSVC
         uses: TheMrMilchmann/setup-msvc-dev@v4
         if: startsWith(matrix.os, 'windows')
         with:
           arch: x64
-      - 
-        name: Setup Toolchain Ubuntu
+      - name: Setup Toolchain Ubuntu
         if: startsWith(matrix.os, 'ubuntu')
         run: |
           sudo apt-get update
@@ -164,34 +185,38 @@ jobs:
           cmake --version
       ###############################################
       # build and run tests
-      -
-        name: Prepare
+      - name: Setup vcpkg and install from manifest
+        run: |
+          cmake -DVCPKG_PARENT_DIR=build -P ./../../../vcpkg.cmake
+      - name: Add CMakeLists.txt
         shell: bash
+        working-directory: ./
         run: |
-          mkdir -p test/script_mode_install_manifest
-          cp test/${{ matrix.manifest }}/vcpkg*.json test/script_mode_install_manifest/
-      -
-        name: Setup vcpkg and install from manifest
-        working-directory: test/script_mode_install_manifest
-        run: |
-          cmake -DVCPKG_PARENT_DIR=build -P ./../../vcpkg.cmake
-      -
-        name: Add CMakeLists.txt
-        run: |
-          cp test/${{ matrix.manifest }}/CMakeLists.txt test/script_mode_install_manifest/
-      -
-        name: Configure
+          cp ./test/${{ matrix.manifest }}/CMakeLists.txt ./test/__test__/${{ matrix.manifest }}/
+      - name: Configure
         timeout-minutes: 1
-        working-directory: test/script_mode_install_manifest
         run: |
           cmake -B build -DCMAKE_BUILD_TYPE=${{ matrix.build_type }} -G Ninja .
-      -
-        name: Build
-        working-directory: test/script_mode_install_manifest
+      - name: Build
         run: |
           cmake --build build
-      -
-        name: Test
-        working-directory: test/script_mode_install_manifest
+      - name: Test
         run: |
           cmake --build build --target test
+      ###############################################
+      # gather and upload artifacts
+      - name: Gather Evidence
+        if: always()
+        shell: bash
+        run: |
+          cp -r ./build/ ./build_evidence
+          rm -rf ./build_evidence/vcpkg/
+          mkdir -p ./build_evidence/vcpkg/
+          cp -r ./build/vcpkg/buildtrees/ ./build_evidence/vcpkg/buildtrees
+      - name: Upload Artifacts
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: "script-mode-${{ matrix.manifest }}@${{ matrix.os }}-[${{ matrix.build_type }}]"
+          path: ./build_evidence/
+          include-hidden-files: true
