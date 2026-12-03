@@ -68,7 +68,9 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: "basic-${{ matrix.mode }}@${{ matrix.os }}-[${{ matrix.build_type }}]"
-          path: ./test/${{ matrix.mode }}/build_evidence/
+          path: |
+            ./vcpkg*.json
+            ./test/${{ matrix.mode }}/build_evidence/
           include-hidden-files: true
 
   auto_gen_manifest_test:
@@ -139,7 +141,9 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: "auto-generated-manifest@${{ matrix.os }}-[${{ matrix.build_type }}]"
-          path: ./test/manifest_packages_autogen/build_evidence/
+          path: |
+            ./vcpkg*.json
+            ./test/manifest_packages_autogen/build_evidence/
           include-hidden-files: true
 
   script_mode_install_manifest_test:
@@ -219,5 +223,7 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: "script-mode-${{ matrix.manifest }}@${{ matrix.os }}-[${{ matrix.build_type }}]"
-          path: ./test/__test__/${{ matrix.manifest }}/build_evidence/
+          path: |
+            ./vcpkg*.json
+            ./test/__test__/${{ matrix.manifest }}/build_evidence/
           include-hidden-files: true

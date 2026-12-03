@@ -2,7 +2,7 @@
     "$schema": "https://raw.githubusercontent.com/microsoft/vcpkg-tool/main/docs/vcpkg-configuration.schema.json",
     "default-registry": {
         "kind": "git",
-        "baseline": "b2cb0da531c2f1f740045bfe7c4dac59f0b2b69c",
+        "baseline": "794de0fc4752561d5a17c34f83195b3192e9764f",
         "repository": "https://github.com/microsoft/vcpkg"
     }
 }
