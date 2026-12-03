@@ -169,7 +169,7 @@ jobs:
         shell: bash
         run: |
           mkdir -p test/script_mode_install_manifest
-          cp test/{{ matrix.manifest }}/vcpkg*.json test/script_mode_install_manifest/
+          cp test/${{ matrix.manifest }}/vcpkg*.json test/script_mode_install_manifest/
       -
         name: Setup vcpkg and install from manifest
         working-directory: test/script_mode_install_manifest
@@ -178,7 +178,7 @@ jobs:
       -
         name: Add CMakeLists.txt
         run: |
-          cp test/{{ matrix.manifest }}/CMakeLists.txt test/script_mode_install_manifest/
+          cp test/${{ matrix.manifest }}/CMakeLists.txt test/script_mode_install_manifest/
       -
         name: Configure
         timeout-minutes: 1
