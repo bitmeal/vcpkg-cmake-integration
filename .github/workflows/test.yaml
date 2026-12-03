@@ -68,7 +68,7 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: "basic-${{ matrix.mode }}@${{ matrix.os }}-[${{ matrix.build_type }}]"
-          path: ./build_evidence/
+          path: ./test/${{ matrix.mode }}/build_evidence/
           include-hidden-files: true
 
   auto_gen_manifest_test:
@@ -139,7 +139,7 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: "auto-generated-manifest@${{ matrix.os }}-[${{ matrix.build_type }}]"
-          path: ./build_evidence/
+          path: ./test/manifest_packages_autogen/build_evidence/
           include-hidden-files: true
 
   script_mode_install_manifest_test:
@@ -161,6 +161,7 @@ jobs:
         shell: bash
         working-directory: ./
         run: |
+          mkdir -p ./test/__test__/
           cp -r ./test/${{ matrix.manifest }}/ ./test/__test__/${{ matrix.manifest }}
           rm ./test/__test__/${{ matrix.manifest }}/CMakeLists.txt
       ###############################################
@@ -218,5 +219,5 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: "script-mode-${{ matrix.manifest }}@${{ matrix.os }}-[${{ matrix.build_type }}]"
-          path: ./build_evidence/
+          path: ./test/__test__/${{ matrix.manifest }}/build_evidence/
           include-hidden-files: true
