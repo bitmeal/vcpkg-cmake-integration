@@ -17,7 +17,7 @@ project(vcpkg-cmake-test-manifest-autogen VERSION 0.1.0)
 # add packages
 if(VCPKG_ADD_PACKAGES)
     vcpkg_add_package(fmt)
-    vcpkg_add_package(plog)
+    vcpkg_add_package(spdlog)
 endif()
 
 

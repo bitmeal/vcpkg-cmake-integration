@@ -16,7 +16,7 @@ project(vcpkg-cmake-test-packages VERSION 0.1.0)
 
 # add packages
 vcpkg_add_package(fmt)
-vcpkg_add_package(plog)
+vcpkg_add_package(spdlog)
 
 
 # configure build and tests
