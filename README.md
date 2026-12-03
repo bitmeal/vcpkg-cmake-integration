@@ -1,6 +1,6 @@
 # vcpkg 💕 CMake integration
 [![test](https://github.com/bitmeal/vcpkg-cmake-integration/actions/workflows/test.yaml/badge.svg)](https://github.com/bitmeal/vcpkg-cmake-integration/actions/workflows/test.yaml)
-MSVC19@`windows-latest`(*Windows Server 2019*) + GCC 9.3@`ubuntu-latest`(*Ubuntu 20.04*)
+VisualStudio 18.12@`windows-latest`(*Windows Server 2025*) + GCC 15.2@`ubuntu-latest`(*Ubuntu 26.04 LTS*)
 
 ---
 **Buckle up and get lift:**
@@ -51,7 +51,7 @@ When a `vcpkg.json` manifest file is present, all packages from this manifest wi
 cmake -DVCPKG_PARENT_DIR=<path-to-build-directory> -P <path-to>/vcpkg.cmake
 ```
 * **Set your build directory** using `-DVCPKG_PARENT_DIR=<path-to-build-directory>` (directory will be created if not exists)
-* if your manifest has no `builtin-baseline`, set your *vcpkg* version as outlined below in ***vcpkg* versions** (`-DVCPKG_VERSION=<version>`)
+* if your manifest has no `builtin-baseline` or `vcpkg-configuration.default-registry.baseline` in `vcpkg.json`, or `default-registry.baseline` in `vcpkg-configuration.json`, set your *vcpkg* version as outlined below in ***vcpkg* versions** (`-DVCPKG_VERSION=<version>`)
 * `VCPKG_TARGET_TRIPLET`/`VCPKG_DEFAULT_TRIPLET` CMake variables will set `ENV{VCPKG_DEFAULT_TRIPLET}`
 * `VCPKG_HOST_TRIPLET`/`VCPKG_DEFAULT_HOST_TRIPLET` CMake variables will set `ENV{VCPKG_DEFAULT_HOST_TRIPLET}`
 
@@ -76,7 +76,9 @@ Valid values for `<version>` are:
 * `edge`: latest commit on *vcpkg* master branch
 * `<commit-hash>/<tag>`: any tag or commit hash from the *vcpkg*-repo may be used
 
-> 📌 if a `vcpkg.json` manifest exists and specifies a `builtin-baseline`, this commit will be checked out
+> 📌 if a `vcpkg.json` manifest exists and specifies a `builtin-baseline` or `vcpkg-configuration.default-registry.baseline`, or a `vcpkg-configuration.json` exists and specifies `default-registry.baseline`, this commit will be checked out
+  
+> ℹ️ using `vcpkg-configuration.default-registry.baseline` from `vcpkg.json` or `default-registry.baseline` from `vcpkg-configuration.json`requires CMake >= 3.19
   
   
 ## setting target/host architecture
@@ -116,8 +118,3 @@ apk add libc6-compat
 **Unsure!**
 
 Targeted platforms are "standard" Linux distros using *glibc* and Windows. Alpine, using *musl-libc*, is handled as an exception for its wide use in containerized applications. As long as the auto detected target-triplet of your platform is supported by *vcpkg* itself, no problems should arise.
-
-
-## TODO
-* testing *CMake* functions individually
-* checkout `baseline` when version is unset and using manifest

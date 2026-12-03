@@ -1,0 +1,15 @@
+{
+    "$schema": "https://raw.githubusercontent.com/microsoft/vcpkg-tool/main/docs/vcpkg.schema.json",
+    "name": "vcpkg-cmake-test",
+    "version": "1.0.0",
+    "dependencies": [
+        {
+            "name": "fmt",
+            "version>=": "8.1.1#2"
+        },
+        {
+            "name": "plog",
+            "version>=": "1.1.8"
+        }
+    ]
+}

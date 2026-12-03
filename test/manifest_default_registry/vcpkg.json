@@ -1,0 +1,22 @@
+{
+    "$schema": "https://raw.githubusercontent.com/microsoft/vcpkg-tool/main/docs/vcpkg.schema.json",
+    "vcpkg-configuration": {
+        "default-registry": {
+            "kind": "git",
+            "baseline": "b2cb0da531c2f1f740045bfe7c4dac59f0b2b69c",
+            "repository": "https://github.com/microsoft/vcpkg"
+        }
+    },
+    "name": "vcpkg-cmake-test",
+    "version": "1.0.0",
+    "dependencies": [
+        {
+            "name": "fmt",
+            "version>=": "8.1.1#2"
+        },
+        {
+            "name": "plog",
+            "version>=": "1.1.8"
+        }
+    ]
+}

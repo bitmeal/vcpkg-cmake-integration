@@ -2,7 +2,7 @@
 # License, v. 2.0. If a copy of the MPL was not distributed with this
 # file, You can obtain one at https://mozilla.org/MPL/2.0/.
 #
-# Copyright (C) 2022, Arne Wendt
+# Copyright (C) 2026, Arne Wendt
 #
 
 # whilst vcpkg examples use 3.0.0, support for versions prior to 3.5 was deprecated in 3.27 and removed in 4.0
@@ -311,24 +311,71 @@ function(vcpkg_set_version_checkout)
 
     # resolve versions
     if(EXISTS "./vcpkg.json")
-        # set hash from vcpkg.json manifest
+        # set baseline hash from vcpkg.json manifest
+        # - '.builtin-baseline' supported on all versions
+        # - vcpkg-configuration.json '.default-registry.baseline' requires CMake >= 3.19
+        # - '.vcpkg-configuration.default-registry.baseline' requires CMake >= 3.19
+        # - embedded '.vcpkg-configuration.default-registry.baseline' in vcpkg.json is EXPERIMENTAL (defined by vcpkg)
+        #
+        # https://learn.microsoft.com/en-us/vcpkg/reference/vcpkg-json#builtin-baseline
+        # https://learn.microsoft.com/en-us/vcpkg/reference/vcpkg-configuration-json#example
+
         file(READ "./vcpkg.json" VCPKG_MANIFEST_CONTENTS)
 
         if(CMAKE_VERSION VERSION_GREATER_EQUAL 3.19)
-            string(JSON VCPKG_BASELINE GET "${VCPKG_MANIFEST_CONTENTS}" "builtin-baseline")
+            # use CMake builtin JSON parsing
+
+            # test for builtin-baseline
+            if(NOT VCPKG_BASELINE)
+                string(JSON VCPKG_BASELINE ERROR_VARIABLE VCPKG_BASELINE_ERROR GET "${VCPKG_MANIFEST_CONTENTS}" "builtin-baseline")
+                if(VCPKG_BASELINE)
+                    set(VCPKG_BASELINE_SOURCE "vcpkg.json<.builtin-baseline>")
+                endif()
+            endif()
+
+            # test for vcpkg-configuration.default-registry.baseline in vcpkg.json
+            if(NOT VCPKG_BASELINE)
+                string(JSON VCPKG_BASELINE ERROR_VARIABLE VCPKG_BASELINE_ERROR GET "${VCPKG_MANIFEST_CONTENTS}" "vcpkg-configuration" "default-registry" "baseline")
+                if(VCPKG_BASELINE)
+                    set(VCPKG_BASELINE_SOURCE "vcpkg.json<.vcpkg-configuration.default-registry.baseline>")
+                else()
+                    set(VCPKG_BASELINE "")
+                endif()
+            endif()
+
+            # test for .default-registry.baseline in vcpkg-configuration.json
+            if(NOT VCPKG_BASELINE AND EXISTS "./vcpkg-configuration.json")
+                file(READ "./vcpkg-configuration.json" VCPKG_CONFIGURATION_CONTENTS)
+                string(JSON VCPKG_BASELINE ERROR_VARIABLE VCPKG_BASELINE_ERROR GET "${VCPKG_CONFIGURATION_CONTENTS}" "default-registry" "baseline")
+                if(VCPKG_BASELINE)
+                    set(VCPKG_BASELINE_SOURCE "vcpkg-configuration.json<.default-registry.baseline>")
+                else()
+                    set(VCPKG_BASELINE "")
+                endif()
+            endif()
+
+            # cleanup --> empty
+            if(NOT VCPKG_BASELINE)
+                set(VCPKG_BASELINE "")
+            endif()
         else()
+            # regex search for builtin-baseline; NO support for vcpkg-configuration.default-registry.baseline
             string(REGEX REPLACE "[\n ]" "" VCPKG_MANIFEST_CONTENTS "${VCPKG_MANIFEST_CONTENTS}")
             string(REGEX MATCH "\"builtin-baseline\":\"[0-9a-f]+\"" VCPKG_BASELINE "${VCPKG_MANIFEST_CONTENTS}")
             string(REPLACE "\"builtin-baseline\":" "" VCPKG_BASELINE "${VCPKG_BASELINE}")
             string(REPLACE "\"" "" VCPKG_BASELINE "${VCPKG_BASELINE}")
+
+            if(VCPKG_BASELINE)
+                set(VCPKG_BASELINE_SOURCE "vcpkg.json<.builtin-baseline>")
+            endif()
         endif()
 
         if(NOT "${VCPKG_BASELINE}" EQUAL "")
             if(NOT "${VCPKG_VERSION}" EQUAL "" AND DEFINED VCPKG_VERSION)
-                message(WARNING "VCPKG_VERSION was specified, but vcpkg.json manifest is used and specifies a builtin-baseline; using builtin-baseline: ${VCPKG_BASELINE}")
+                message(WARNING "VCPKG_VERSION was specified, but vcpkg.json manifest is used and specifies a baseline; using ${VCPKG_BASELINE_SOURCE}: ${VCPKG_BASELINE}")
             endif()
             set(VCPKG_VERSION_EXPLICIT "${VCPKG_BASELINE}")
-            message(STATUS "Using VCPKG Version: <manifest builtin-baseline>")
+            message(STATUS "Using VCPKG Version from manifest: ${VCPKG_BASELINE_SOURCE}")
         endif()
     endif()
 

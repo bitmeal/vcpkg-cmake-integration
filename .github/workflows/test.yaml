@@ -14,7 +14,7 @@ jobs:
       matrix:
         os: [windows-latest, ubuntu-latest]
         build_type: [Release, Debug]
-        mode: [manifest, packages]
+        mode: [manifest, manifest_default_registry, packages]
     steps:
       - 
         name: Checkout
@@ -30,7 +30,7 @@ jobs:
           cmake --version
       - 
         name: Setup MSVC
-        uses: ilammy/msvc-dev-cmd@v1
+        uses: TheMrMilchmann/setup-msvc-dev@v4
         if: startsWith(matrix.os, 'windows')
         with:
           arch: x64
@@ -84,7 +84,7 @@ jobs:
           cmake --version
       - 
         name: Setup MSVC
-        uses: ilammy/msvc-dev-cmd@v1
+        uses: TheMrMilchmann/setup-msvc-dev@v4
         if: startsWith(matrix.os, 'windows')
         with:
           arch: x64
@@ -108,7 +108,7 @@ jobs:
         working-directory: test/manifest_packages_autogen
         shell: bash
         run: |
-          cp build/vcpkg.json .
+          cp build/vcpkg*.json .
           rm -rf build
       -
         name: "Configure: from manifest"
@@ -127,13 +127,14 @@ jobs:
           cmake --build build --target test
 
   script_mode_install_manifest_test:
-    name: "script mode install from manifest test @${{ matrix.os }}-[${{ matrix.build_type }}]"
+    name: "script mode install from manifest test: ${{ matrix.manifest }}@${{ matrix.os }}-[${{ matrix.build_type }}]"
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
       matrix:
         os: [windows-latest, ubuntu-latest]
         build_type: [Release, Debug]
+        manifest: [manifest, manifest_default_registry]
     steps:
       - 
         name: Checkout
@@ -149,7 +150,7 @@ jobs:
           cmake --version
       - 
         name: Setup MSVC
-        uses: ilammy/msvc-dev-cmd@v1
+        uses: TheMrMilchmann/setup-msvc-dev@v4
         if: startsWith(matrix.os, 'windows')
         with:
           arch: x64
@@ -168,7 +169,7 @@ jobs:
         shell: bash
         run: |
           mkdir -p test/script_mode_install_manifest
-          cp test/manifest/vcpkg.json test/script_mode_install_manifest/
+          cp test/{{ matrix.manifest }}/vcpkg*.json test/script_mode_install_manifest/
       -
         name: Setup vcpkg and install from manifest
         working-directory: test/script_mode_install_manifest
@@ -177,7 +178,7 @@ jobs:
       -
         name: Add CMakeLists.txt
         run: |
-          cp test/manifest/CMakeLists.txt test/script_mode_install_manifest/
+          cp test/{{ matrix.manifest }}/CMakeLists.txt test/script_mode_install_manifest/
       -
         name: Configure
         timeout-minutes: 1

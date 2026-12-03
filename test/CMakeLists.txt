@@ -7,7 +7,7 @@ find_package(fmt REQUIRED)
 find_path(PLOG_INCLUDE_DIRS "plog/Init.h" REQUIRED)
 
 
-## build "tests/examples"
+## build test executables
 add_executable(fmt_test test-fmt.cpp)
 target_link_libraries(fmt_test fmt::fmt)
 
